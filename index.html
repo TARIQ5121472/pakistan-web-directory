@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>پاکستانی بزنس ڈائریکٹری</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: #046A38;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #searchBox {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+        #searchInput {
+            width: 70%;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        #searchInput:focus {
+            border-color: #046A38;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            background: #046A38;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #034C2B;
+        }
+        #results {
+            margin-top: 30px;
+        }
+        .result-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .result-title {
+            font-weight: bold;
+            color: #046A38;
+            font-size: 18px;
+        }
+        .result-desc {
+            color: #666;
+            margin: 5px 0;
+        }
+        .result-url {
+            color: #1a0dab;
+            font-size: 14px;
+        }
+        .admin-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #046A38;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .data-list {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .data-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            background: #f1f1f1;
+            border: none;
+            cursor: pointer;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        .tab-btn.active {
+            background: #046A38;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @media (max-width: 768px) {
+            #searchInput {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>پاکستانی بزنس ڈائریکٹری</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="searchBox">
+            <input type="text" id="searchInput" placeholder="بزنس، ویب سائٹ یا خدمات تلاش کریں..." autocomplete="off">
+            <button onclick="doSearch()">تلاش کریں</button>
+            <button onclick="showAllBusinesses()">تمام بزنس دیکھیں</button>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <div class="admin-btn" onclick="openAdminModal()">⚙️</div>
+
+    <!-- ایڈمن موڈل -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <h2>ایڈمن پینل</h2>
+            
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="openTab('loginTab')">لاگ ان</button>
+                <button class="tab-btn" onclick="openTab('manageTab')">ڈیٹا مینجمنٹ</button>
+            </div>
+            
+            <div id="loginTab" class="tab-content active">
+                <div class="form-group">
+                    <label for="adminPass">پاس ورڈ</label>
+                    <input type="password" id="adminPass" placeholder="اپنا پاس ورڈ درج کریں">
+                </div>
+                <button onclick="loginAdmin()">لاگ ان کریں</button>
+            </div>
+            
+            <div id="manageTab" class="tab-content">
+                <h3>نیا بزنس شامل کریں</h3>
+                <div class="form-group">
+                    <label for="urlTitle">عنوان</label>
+                    <input type="text" id="urlTitle" placeholder="بزنس کا نام">
+                </div>
+                <div class="form-group">
+                    <label for="urlDesc">تفصیل</label>
+                    <input type="text" id="urlDesc" placeholder="بزنس کی تفصیل">
+                </div>
+                <div class="form-group">
+                    <label for="urlLink">ویب سائٹ کا لنک</label>
+                    <input type="text" id="urlLink" placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label for="businessCategory">زمرہ</label>
+                    <input type="text" id="businessCategory" placeholder="مثال: بینکنگ، ای کامرس">
+                </div>
+                <button onclick="addBusiness()">بزنس شامل کریں</button>
+                
+                <div class="data-list" id="dataList">
+                    <h3>محفوظ شدہ بزنسز</h3>
+                    <!-- ڈیٹا یہاں لود ہوگا -->
+                </div>
+                
+                <button onclick="closeAdminModal()">بند کریں</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بنیادی ڈیٹا
+        let businessData = JSON.parse(localStorage.getItem("pakBusinessDirectory") || "[]");
+        const adminPassword = "pakistan123"; // اپنا پاسورڈ یہاں تبدیل کریں
+        
+        // اگر ڈیٹا خالی ہے تو ڈیفالٹ ڈیٹا شامل کریں
+        if(businessData.length === 0) {
+            businessData = [
+                {id: 1, title: "OLX Pakistan", desc: "خریدیں اور فروخت کریں", url: "https://www.olx.com.pk", category: "ای کامرس"},
+                {id: 2, title: "Zameen.com", desc: "پاکستان کی نمبرون پراپرٹی ویب سائٹ", url: "https://www.zameen.com", category: "پراپرٹی"},
+                {id: 3, title: "PakWheels", desc: "گاڑیاں خریدیں اور فروخت کریں", url: "https://www.pakwheels.com", category: "گاڑیاں"},
+                {id: 4, title: "Daraz.pk", desc: "آن لائن شاپنگ", url: "https://www.daraz.pk", category: "ای کامرس"},
+                {id: 5, title: "Foodpanda", desc: "کھانے کی ڈیلیوری", url: "https://www.foodpanda.pk", category: "کھانا"},
+                {id: 6, title: "HBL", desc: "حبیب بینک لمیٹڈ", url: "https://www.hbl.com", category: "بینکنگ"},
+                {id: 7, title: "Jazz", desc: "موبائل نیٹ ورک", url: "https://www.jazz.com.pk", category: "موبائل"},
+                {id: 8, title: "PTCL", desc: "پاکستان ٹیلی کمیونیکیشن", url: "https://www.ptcl.com.pk", category: "انٹرنیٹ"},
+                {id: 9, title: "Rozee.pk", desc: "ملازمتوں کی ویب سائٹ", url: "https://www.rozee.pk", category: "ملازمتیں"},
+                {id: 10, title: "Pakistani.pk", desc: "پاکستانی کمیونٹی", url: "https://www.pakistani.pk", category: "فورم"}
+            ];
+            saveData();
+        }
+        
+        // تلاش کا فنکشن
+        function doSearch() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            if(!query) {
+                showMessage("براہ کرم تلاش کی کوئی اصطلاح درج کریں", "error");
+                return;
+            }
+            
+            const results = businessData.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.desc.toLowerCase().includes(query) || 
+                item.category.toLowerCase().includes(query)
+            );
+            
+            displayResults(results, query);
+        }
+        
+        // تمام بزنس دکھائیں
+        function showAllBusinesses() {
+            displayResults(businessData, "تمام بزنسز");
+        }
+        
+        // نتائج دکھائیں
+        function displayResults(results, query) {
+            const resultsDiv = document.getElementById("results");
+            
+            if(results.length > 0) {
+                let html = `<h3>"${query}" کے نتائج (${results.length})</h3>`;
+                
+                results.forEach(item => {
+                    html += `
+                        <div class="result-item">
+                            <div class="result-title">${item.title}</div>
+                            <div class="result-desc">${item.desc}</div>
+                            <div class="result-url">${item.url}</div>
+                            <div><small>زمرہ: ${item.category}</small></div>
+                            <button onclick="window.open('${item.url}', '_blank')">ویب سائٹ کھولیں</button>
+                        </div>
+                    `;
+                });
+                
+                resultsDiv.innerHTML = html;
+            } else {
+                resultsDiv.innerHTML = `
+                    <div class="no-results">
+                        <h3>"${query}" کے لیے کوئی نتائج نہیں ملے</h3>
+                        <p>کیا آپ گوگل پر تلاش کرنا چاہیں گے؟</p>
+                        <button onclick="searchOnGoogle('${query}')">گوگل پر تلاش کریں</button>
+                    </div>
+                `;
+            }
+        }
+        
+        // گوگل پر تلاش کریں
+        function searchOnGoogle(query) {
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(query + " site:.pk")}`, "_blank");
+        }
+        
+        // ایڈمن موڈل کھولیں
+        function openAdminModal() {
+            document.getElementById("adminModal").style.display = "flex";
+            document.getElementById("manageTab").style.display = "none";
+            document.getElementById("loginTab").style.display = "block";
+        }
+        
+        // ایڈمن موڈل بند کریں
+        function closeAdminModal() {
+            document.getElementById("adminModal").style.display = "none";
+        }
+        
+        // ٹیب کھولیں
+        function openTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(tab => {
+                tab.style.display = "none";
+            });
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.classList.remove("active");
+            });
+            
+            document.getElementById(tabId).style.display = "block";
+            event.target.classList.add("active");
+        }
+        
+        // ایڈمن لاگ ان
+        function loginAdmin() {
+            const pass = document.getElementById("adminPass").value;
+            if(pass === adminPassword) {
+                openTab("manageTab");
+                loadBusinessData();
+                showMessage("کامیابی سے لاگ ان ہو گئے", "success");
+            } else {
+                showMessage("غلط پاس ورڈ!", "error");
+            }
+        }
+        
+        // بزنس ڈیٹا لوڈ کریں
+        function loadBusinessData() {
+            const dataList = document.getElementById("dataList");
+            let html = "<h3>محفوظ شدہ بزنسز (" + businessData.length + ")</h3>";
+            
+            businessData.forEach(item => {
+                html += `
+                    <div class="data-item">
+                        <div>
+                            <strong>${item.title}</strong><br>
+                            <small>${item.desc}</small><br>
+                            <a href="${item.url}" target="_blank">${item.url}</a>
+                        </div>
+                        <button onclick="deleteBusiness(${item.id})">حذف کریں</button>
+                    </div>
+                `;
+            });
+            
+            dataList.innerHTML = html;
+        }
+        
+        // نیا بزنس شامل کریں
+        function addBusiness() {
+            const title = document.getElementById("urlTitle").value.trim();
+            const desc = document.getElementById("urlDesc").value.trim();
+            const url = document.getElementById("urlLink").value.trim();
+            const category = document.getElementById("businessCategory").value.trim();
+            
+            if(!title || !desc || !url || !category) {
+                showMessage("براہ کرم تمام تفصیلات درج کریں", "error");
+                return;
+            }
+            
+            // چیک کریں کہ یہ URL پہلے سے موجود نہیں
+            if(businessData.some(item => item.url === url)) {
+                showMessage("یہ ویب سائٹ پہلے سے موجود ہے", "error");
+                return;
+            }
+            
+            const newId = businessData.length > 0 ? Math.max(...businessData.map(item => item.id)) + 1 : 1;
+            
+            businessData.push({
+                id: newId,
+                title,
+                desc,
+                url,
+                category
+            });
+            
+            saveData();
+            loadBusinessData();
+            
+            // فورم صاف کریں
+            document.getElementById("urlTitle").value = "";
+            document.getElementById("urlDesc").value = "";
+            document.getElementById("urlLink").value = "";
+            document.getElementById("businessCategory").value = "";
+            
+            showMessage("بزنس کامیابی سے شامل ہو گیا", "success");
+        }
+        
+        // بزنس حذف کریں
+        function deleteBusiness(id) {
+            if(confirm("کیا آپ واقعی اس بزنس کو حذف کرنا چاہتے ہیں؟")) {
+                businessData = businessData.filter(item => item.id !== id);
+                saveData();
+                loadBusinessData();
+                showMessage("بزنس کامیابی سے حذف ہو گیا", "success");
+            }
+        }
+        
+        // ڈیٹا محفوظ کریں
+        function saveData() {
+            localStorage.setItem("pakBusinessDirectory", JSON.stringify(businessData));
+        }
+        
+        // میسج دکھائیں
+        function showMessage(message, type) {
+            alert(message); // بعد میں اسے بہتر کیا جا سکتا ہے
+        }
+        
+        // انٹر کی دبائیں تو تلاش ہو
+        document.getElementById("searchInput").addEventListener("keyup", function(event) {
+            if (event.key === "Enter") {
+                doSearch();
+            }
+        });
+    </script>
+</body>
+</html>
